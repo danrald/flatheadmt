@@ -1,0 +1,303 @@
+<!-- Full-screen backdrop scrim when a menu sub-area is expanded -->
+<div
+  class="fixed inset-0 z-40 bg-[#07100e]/60 backdrop-blur-[2px] transition-opacity duration-300"
+  [class.opacity-100]="isPanelOpen()"
+  [class.pointer-events-auto]="isPanelOpen()"
+  [class.opacity-0]="!isPanelOpen()"
+  [class.pointer-events-none]="!isPanelOpen()"
+  (click)="closeAll()"
+  aria-hidden="true"
+></div>
+
+<header
+  class="fixed top-0 left-0 right-0 z-50 transition-colors duration-300"
+  [ngClass]="
+    isPanelOpen() || isScrolled() || mobileMenuOpen()
+      ? 'bg-[#0e1b18]/96 backdrop-blur-md border-b border-white/10 shadow-lg shadow-black/20'
+      : 'bg-gradient-to-b from-[#091210]/85 via-[#091210]/45 to-transparent border-b border-white/10'
+  "
+>
+  <div class="mx-auto flex h-[74px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-10">
+    <!-- Brand wordmark -->
+    <a
+      href="#top"
+      (click)="closeAll()"
+      class="group flex items-center gap-3 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d99543] rounded-sm"
+      aria-label="flatheadmt home"
+    >
+      <span
+        class="flex h-9 w-9 items-center justify-center rounded-md border border-white/20 bg-white/10 backdrop-blur-sm transition-colors group-hover:border-[#d99543]/70 group-hover:bg-[#d99543]/15"
+      >
+        <svg class="h-5 w-5 text-[#f3f5f1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 19L9.5 7l4.2 7.2L16.5 10 21 19H3z" />
+          <path d="M7.6 10.6L9.5 12l2.1-1.6" class="text-[#d99543]" />
+        </svg>
+      </span>
+      <div class="flex flex-col leading-none">
+        <span class="font-display text-[1.28rem] font-semibold tracking-tight text-white">
+          flathead<span class="text-[#d99543]">mt</span>
+        </span>
+        <span class="mt-0.5 font-mono text-[10px] uppercase tracking-[0.2em] text-white/65">
+          Montana Trails
+        </span>
+      </div>
+    </a>
+
+    <!-- Desktop Primary Menu -->
+    <nav class="hidden lg:flex items-center gap-1" aria-label="Primary navigation">
+      @for (section of sections; track section.id) {
+        <button
+          type="button"
+          (click)="toggleSection(section.id)"
+          [attr.aria-expanded]="currentSectionId() === section.id"
+          [attr.aria-controls]="'subarea-' + section.id"
+          class="group relative flex items-center gap-1.5 rounded-full px-4 py-2 text-[0.9rem] font-medium tracking-wide transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d99543]"
+          [ngClass]="
+            currentSectionId() === section.id
+              ? 'bg-[#f6f7f4] text-[#11211d]'
+              : 'text-white/90 hover:text-white hover:bg-white/10'
+          "
+        >
+          <span>{{ section.label }}</span>
+          <svg
+            class="h-3.5 w-3.5 transition-transform duration-200"
+            [class.rotate-180]="currentSectionId() === section.id"
+            [ngClass]="currentSectionId() === section.id ? 'text-[#1d6a6e]' : 'text-white/60 group-hover:text-white'"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      }
+    </nav>
+
+    <!-- Desktop Right Status Pill -->
+    <div class="hidden lg:flex items-center gap-3">
+      <div class="flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3 py-1.5 text-[11px] font-mono text-white/80">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+        <span>48.19° N · 114.31° W</span>
+      </div>
+    </div>
+
+    <!-- Mobile Menu Toggle -->
+    <button
+      type="button"
+      class="lg:hidden inline-flex items-center justify-center rounded-md border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d99543]"
+      (click)="toggleMobileDrawer()"
+      [attr.aria-expanded]="mobileMenuOpen()"
+      aria-label="Toggle navigation menu"
+    >
+      @if (!mobileMenuOpen()) {
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      } @else {
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      }
+    </button>
+  </div>
+
+  <!-- DESKTOP FULL-WIDTH EXPANDED SUB-AREA -->
+  <div
+    class="hidden lg:block w-full border-t border-[#d8dfd7]/40 bg-[#f6f7f4] text-[#11211d] shadow-2xl shadow-black/35 mega-panel-wrapper"
+    [class.is-open]="isPanelOpen()"
+    [attr.aria-hidden]="!isPanelOpen()"
+  >
+    <div class="mega-panel-inner">
+      @if (activeSectionData(); as section) {
+        <section
+          [id]="'subarea-' + section.id"
+          role="region"
+          [attr.aria-label]="section.label + ' details'"
+          class="mega-scroll max-h-[calc(100svh-90px)] w-full overflow-y-auto"
+        >
+          <div class="mx-auto w-full max-w-[1440px] px-8 py-9 lg:px-10">
+            <!-- Top header row inside expanded area -->
+            <div class="flex items-start justify-between gap-6 border-b border-[#d8dfd7] pb-6">
+              <div class="max-w-3xl">
+                <p class="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[#1d6a6e]">
+                  {{ section.kicker }}
+                </p>
+                <h2 class="mt-1.5 font-display text-3xl font-semibold tracking-tight text-[#11211d]">
+                  {{ section.headline }}
+                </h2>
+                <p class="mt-2 text-[0.95rem] leading-relaxed text-[#3f524c]">
+                  {{ section.summary }}
+                </p>
+              </div>
+              <button
+                type="button"
+                (click)="closeAll()"
+                class="flex shrink-0 items-center gap-1.5 rounded-full border border-[#c7d1c6] bg-white px-3.5 py-1.5 text-xs font-medium text-[#18302a] transition-colors hover:border-[#11211d] hover:bg-[#11211d] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1d6a6e]"
+                aria-label="Close expanded panel"
+              >
+                <span>Close</span>
+                <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Main Content Grid + Sidebar -->
+            <div class="mt-7 grid grid-cols-12 gap-8">
+              <!-- Items Layout (Towns / Lakes / Regions / Rivers) -->
+              @if (section.items; as items) {
+                <div class="col-span-9 grid grid-cols-3 gap-5">
+                  @for (item of items; track item.name) {
+                    <article
+                      class="group flex flex-col justify-between rounded-xl border border-[#d8dfd7] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1d6a6e]/50 hover:shadow-md hover:shadow-[#11211d]/5"
+                    >
+                      <div>
+                        <div class="flex items-start justify-between gap-2">
+                          <h3 class="font-display text-[1.12rem] font-semibold text-[#11211d] group-hover:text-[#1d6a6e] transition-colors">
+                            {{ item.name }}
+                          </h3>
+                          @if (item.tag) {
+                            <span class="shrink-0 rounded-full bg-[#ecefe9] px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#22443b]">
+                              {{ item.tag }}
+                            </span>
+                          }
+                        </div>
+                        <p class="mt-1 font-mono text-[11px] text-[#c47c2b] font-medium">
+                          {{ item.meta }}
+                        </p>
+                        <p class="mt-2.5 text-[0.86rem] leading-relaxed text-[#435650]">
+                          {{ item.detail }}
+                        </p>
+                      </div>
+                      @if (item.highlight) {
+                        <p class="mt-4 border-t border-[#ecefe9] pt-2.5 text-[0.76rem] font-medium text-[#18302a]">
+                          {{ item.highlight }}
+                        </p>
+                      }
+                    </article>
+                  }
+                </div>
+              }
+
+              <!-- Grouped Resource Layout -->
+              @if (section.resourceGroups; as groups) {
+                <div class="col-span-9 grid grid-cols-3 gap-6">
+                  @for (group of groups; track group.heading) {
+                    <div class="rounded-xl border border-[#d8dfd7] bg-white p-5">
+                      <h3 class="border-b border-[#ecefe9] pb-2.5 font-display text-[1.08rem] font-semibold text-[#11211d]">
+                        {{ group.heading }}
+                      </h3>
+                      <ul class="mt-3.5 space-y-3.5">
+                        @for (entry of group.items; track entry.title) {
+                          <li>
+                            <div class="flex items-center gap-2">
+                              <span class="text-[0.88rem] font-semibold text-[#18302a]">{{ entry.title }}</span>
+                              @if (entry.badge) {
+                                <span class="rounded bg-[#1d6a6e]/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#1d6a6e]">
+                                  {{ entry.badge }}
+                                </span>
+                              }
+                            </div>
+                            <p class="mt-1 text-[0.81rem] leading-relaxed text-[#4c5f59]">
+                              {{ entry.detail }}
+                            </p>
+                          </li>
+                        }
+                      </ul>
+                    </div>
+                  }
+                </div>
+              }
+
+              <!-- Contextual Field Sidebar -->
+              <aside class="col-span-3 flex flex-col justify-between rounded-xl bg-[#11211d] p-6 text-[#f3f5f1]">
+                <div>
+                  <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-[#d99543]">
+                    Field Briefing
+                  </p>
+                  <h3 class="mt-1.5 font-display text-xl font-semibold text-white">
+                    {{ section.sidebarTitle }}
+                  </h3>
+                  <p class="mt-3 text-[0.84rem] leading-relaxed text-white/80">
+                    {{ section.sidebarNote }}
+                  </p>
+                </div>
+
+                <dl class="mt-6 space-y-2.5 border-t border-white/15 pt-4 text-[0.78rem]">
+                  @for (fact of section.sidebarFacts; track fact.label) {
+                    <div class="flex items-baseline justify-between gap-3">
+                      <dt class="text-white/55">{{ fact.label }}</dt>
+                      <dd class="font-mono text-right text-white/95">{{ fact.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              </aside>
+            </div>
+          </div>
+        </section>
+      }
+    </div>
+  </div>
+
+  <!-- MOBILE FULL-WIDTH DRAWER & EXPANDABLE SUB-AREAS -->
+  @if (mobileMenuOpen()) {
+    <div class="lg:hidden max-h-[calc(100svh-74px)] w-full overflow-y-auto border-t border-white/10 bg-[#f6f7f4] text-[#11211d]">
+      <nav aria-label="Mobile navigation" class="divide-y divide-[#d8dfd7]">
+        @for (section of sections; track section.id) {
+          <div>
+            <button
+              type="button"
+              (click)="toggleMobileSection(section.id)"
+              [attr.aria-expanded]="currentSectionId() === section.id"
+              class="flex w-full items-center justify-between px-5 py-4 text-left font-display text-lg font-semibold text-[#11211d] transition-colors"
+              [ngClass]="currentSectionId() === section.id ? 'bg-[#ecefe9]' : 'bg-white'"
+            >
+              <span>{{ section.label }}</span>
+              <svg
+                class="h-4 w-4 text-[#1d6a6e] transition-transform duration-200"
+                [class.rotate-180]="currentSectionId() === section.id"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+
+            @if (currentSectionId() === section.id) {
+              <div class="w-full bg-[#f6f7f4] px-5 py-5 space-y-4">
+                <p class="text-sm leading-relaxed text-[#3f524c]">{{ section.summary }}</p>
+                @if (section.items; as items) {
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    @for (item of items; track item.name) {
+                      <div class="rounded-lg border border-[#d8dfd7] bg-white p-3.5">
+                        <div class="font-display font-semibold text-[#11211d]">{{ item.name }}</div>
+                        <div class="mt-0.5 font-mono text-[11px] text-[#c47c2b]">{{ item.meta }}</div>
+                        <p class="mt-1.5 text-xs leading-relaxed text-[#435650]">{{ item.detail }}</p>
+                      </div>
+                    }
+                  </div>
+                }
+                @if (section.resourceGroups; as groups) {
+                  <div class="space-y-3">
+                    @for (group of groups; track group.heading) {
+                      <div class="rounded-lg border border-[#d8dfd7] bg-white p-3.5">
+                        <h3 class="font-display font-semibold text-[#11211d]">{{ group.heading }}</h3>
+                        <ul class="mt-2 space-y-2">
+                          @for (entry of group.items; track entry.title) {
+                            <li class="text-xs text-[#435650]">
+                              <strong class="text-[#11211d]">{{ entry.title }}:</strong> {{ entry.detail }}
+                            </li>
+                          }
+                        </ul>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </nav>
+    </div>
+  }
+</header>

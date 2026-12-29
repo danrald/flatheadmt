@@ -1,0 +1,178 @@
+<section
+  class="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-[#0b1412]"
+  aria-roledescription="carousel"
+  aria-label="Featured Montana landscapes"
+  (mouseenter)="onMouseEnter()"
+  (mouseleave)="onMouseLeave()"
+>
+  <!-- Carousel Slides (3 full-bleed images) -->
+  @for (slide of slides; track slide.id; let i = $index) {
+    <div
+      class="absolute inset-0 transition-opacity duration-700 ease-in-out"
+      [class.opacity-100]="i === activeIndex()"
+      [class.z-10]="i === activeIndex()"
+      [class.opacity-0]="i !== activeIndex()"
+      [class.z-0]="i !== activeIndex()"
+      [attr.aria-hidden]="i !== activeIndex()"
+    >
+      <img
+        [src]="slide.image"
+        [alt]="slide.alt"
+        class="h-full w-full object-cover object-center will-change-transform"
+        [class.hero-slide-active-img]="i === activeIndex()"
+        [attr.fetchpriority]="i === 0 ? 'high' : 'auto'"
+        decoding="async"
+      />
+      <!-- Atmospheric readability scrims (light center so photography shines) -->
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#08110f]/82 via-[#08110f]/18 to-[#08110f]/45"></div>
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#08110f]/55 via-transparent to-transparent"></div>
+    </div>
+  }
+
+  <!-- Side Previous / Next Arrows (desktop subtle floating buttons, positioned clear of caption card) -->
+  <button
+    type="button"
+    (click)="prev()"
+    aria-label="Previous landscape image"
+    class="hidden md:flex absolute left-5 lg:left-7 top-[36%] xl:top-[42%] -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#0b1613]/45 text-white backdrop-blur-md transition-all duration-200 hover:border-white/60 hover:bg-[#0b1613]/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d99543]"
+  >
+    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M15 18l-6-6 6-6" />
+    </svg>
+  </button>
+
+  <button
+    type="button"
+    (click)="next()"
+    aria-label="Next landscape image"
+    class="hidden md:flex absolute right-5 lg:right-7 top-[36%] xl:top-[42%] -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#0b1613]/45 text-white backdrop-blur-md transition-all duration-200 hover:border-white/60 hover:bg-[#0b1613]/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d99543]"
+  >
+    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 18l6-6-6-6" />
+    </svg>
+  </button>
+
+  <!-- Bottom Overlay Container: Caption div over the image + Carousel Controls -->
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20">
+    <div class="mx-auto flex max-w-[1440px] flex-col gap-5 px-5 pb-7 sm:px-8 sm:pb-9 lg:flex-row lg:items-end lg:justify-between lg:px-10 lg:pb-11">
+      <!-- Image Identification Overlay Div -->
+      @for (slide of slides; track slide.id; let i = $index) {
+        @if (i === activeIndex()) {
+          <div
+            class="pointer-events-auto caption-reveal w-full max-w-xl rounded-2xl border border-white/20 bg-[#0b1613]/72 p-5 sm:p-6 text-white shadow-2xl shadow-black/40 backdrop-blur-md"
+            role="status"
+            aria-live="polite"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#d99543]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#d99543]"></span>
+                <span>{{ slide.eyebrow }}</span>
+              </p>
+              <span class="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] tracking-wider text-white/85">
+                Photo {{ slideCounter() }}
+              </span>
+            </div>
+
+            <h1 class="mt-2 font-display text-[1.65rem] sm:text-[2.1rem] font-semibold leading-[1.12] tracking-tight text-white">
+              {{ slide.title }}
+            </h1>
+
+            <p class="mt-2.5 text-[0.9rem] sm:text-[0.94rem] leading-relaxed text-white/82">
+              {{ slide.subtitle }}
+            </p>
+
+            <!-- Trail / Location Specs -->
+            <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-white/15 pt-3.5 font-mono text-[11px] text-white/75">
+              <span>{{ slide.elevation }}</span>
+              <span class="text-white/30">·</span>
+              <span>{{ slide.distance }}</span>
+              <span class="text-white/30">·</span>
+              <span>{{ slide.season }}</span>
+              <span class="hidden sm:inline text-white/30">·</span>
+              <span class="hidden sm:inline">{{ slide.coordinates }}</span>
+            </div>
+
+            <div class="mt-4 flex items-center gap-3">
+              <button
+                type="button"
+                (click)="onExplore()"
+                class="inline-flex items-center gap-2 rounded-full bg-[#f6f7f4] px-4 py-2 text-xs font-semibold tracking-wide text-[#11211d] transition-colors hover:bg-[#d99543] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d99543]"
+              >
+                <span>Explore {{ sectionLabel(slide.regionTag) }}</span>
+                <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
+                </svg>
+              </button>
+
+              <!-- Mobile Prev/Next buttons -->
+              <div class="flex md:hidden items-center gap-1.5 ml-auto">
+                <button
+                  type="button"
+                  (click)="prev()"
+                  aria-label="Previous image"
+                  class="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white"
+                >
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <button
+                  type="button"
+                  (click)="next()"
+                  aria-label="Next image"
+                  class="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white"
+                >
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      }
+
+      <!-- Carousel Progress Indicators & Playback Control -->
+      <div class="pointer-events-auto flex items-center justify-between gap-4 rounded-full border border-white/20 bg-[#0b1613]/65 px-4 py-2.5 backdrop-blur-md lg:justify-start">
+        <div class="flex items-center gap-2.5" role="tablist" aria-label="Select featured photo">
+          @for (slide of slides; track slide.id; let i = $index) {
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="i === activeIndex()"
+              [attr.aria-label]="'Show slide ' + (i + 1) + ': ' + slide.title"
+              (click)="goTo(i)"
+              class="group py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d99543] rounded"
+            >
+              <span class="block h-1 w-10 sm:w-12 overflow-hidden rounded-full bg-white/25">
+                <span
+                  class="block h-full w-full rounded-full bg-[#d99543]"
+                  [ngClass]="
+                    i === activeIndex()
+                      ? (isPaused() || isHovered() || menuOpen ? 'progress-bar-active progress-bar-paused' : 'progress-bar-active')
+                      : i < activeIndex()
+                        ? 'opacity-70'
+                        : 'scale-x-0 opacity-0'
+                  "
+                ></span>
+              </span>
+            </button>
+          }
+        </div>
+
+        <button
+          type="button"
+          (click)="togglePause()"
+          [attr.aria-label]="isPaused() ? 'Resume carousel rotation' : 'Pause carousel rotation'"
+          class="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 text-white/85 transition-colors hover:bg-white/15 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d99543]"
+        >
+          @if (isPaused()) {
+            <svg class="h-3 w-3 ml-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+            </svg>
+          } @else {
+            <svg class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" />
+            </svg>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
