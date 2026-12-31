@@ -92,7 +92,7 @@
 
 .progress-bar-active {
   transform-origin: left center;
-  animation: progressFill 7s linear forwards;
+  animation: progressFill 6s linear forwards;
 }
 
 .progress-bar-paused {

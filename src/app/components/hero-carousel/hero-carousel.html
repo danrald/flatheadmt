@@ -2,8 +2,6 @@
   class="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-[#0b1412]"
   aria-roledescription="carousel"
   aria-label="Featured Montana landscapes"
-  (mouseenter)="onMouseEnter()"
-  (mouseleave)="onMouseLeave()"
 >
   <!-- Carousel Slides (3 full-bleed images) -->
   @for (slide of slides; track slide.id; let i = $index) {
@@ -24,8 +22,8 @@
         decoding="async"
       />
       <!-- Atmospheric readability scrims (light center so photography shines) -->
-      <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#08110f]/82 via-[#08110f]/18 to-[#08110f]/45"></div>
-      <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#08110f]/55 via-transparent to-transparent"></div>
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#08110f]/68 via-[#08110f]/10 to-[#08110f]/35"></div>
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#08110f]/35 via-transparent to-transparent"></div>
     </div>
   }
 
@@ -34,7 +32,7 @@
     type="button"
     (click)="prev()"
     aria-label="Previous landscape image"
-    class="hidden md:flex absolute left-5 lg:left-7 top-[36%] xl:top-[42%] -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#0b1613]/45 text-white backdrop-blur-md transition-all duration-200 hover:border-white/60 hover:bg-[#0b1613]/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d99543]"
+    class="hidden md:flex absolute left-5 lg:left-7 top-[36%] xl:top-[42%] -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#0b1613]/28 text-white backdrop-blur-sm transition-all duration-200 hover:border-white/60 hover:bg-[#0b1613]/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d99543]"
   >
     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M15 18l-6-6 6-6" />
@@ -45,7 +43,7 @@
     type="button"
     (click)="next()"
     aria-label="Next landscape image"
-    class="hidden md:flex absolute right-5 lg:right-7 top-[36%] xl:top-[42%] -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#0b1613]/45 text-white backdrop-blur-md transition-all duration-200 hover:border-white/60 hover:bg-[#0b1613]/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d99543]"
+    class="hidden md:flex absolute right-5 lg:right-7 top-[36%] xl:top-[42%] -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#0b1613]/28 text-white backdrop-blur-sm transition-all duration-200 hover:border-white/60 hover:bg-[#0b1613]/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d99543]"
   >
     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M9 18l6-6-6-6" />
@@ -59,30 +57,30 @@
       @for (slide of slides; track slide.id; let i = $index) {
         @if (i === activeIndex()) {
           <div
-            class="pointer-events-auto caption-reveal w-full max-w-xl rounded-2xl border border-white/20 bg-[#0b1613]/72 p-5 sm:p-6 text-white shadow-2xl shadow-black/40 backdrop-blur-md"
+            class="pointer-events-auto caption-reveal w-full max-w-xl rounded-2xl border border-white/25 bg-[#0b1613]/2 p-5 sm:p-6 text-white shadow-xl shadow-black/25 "
             role="status"
             aria-live="polite"
           >
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <p class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#d99543]">
-                <span class="h-1.5 w-1.5 rounded-full bg-[#d99543]"></span>
+              <p class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#e8a958] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#e8a958]"></span>
                 <span>{{ slide.eyebrow }}</span>
               </p>
-              <span class="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] tracking-wider text-white/85">
+              <span class="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] tracking-wider text-white/95">
                 Photo {{ slideCounter() }}
               </span>
             </div>
 
-            <h1 class="mt-2 font-display text-[1.65rem] sm:text-[2.1rem] font-semibold leading-[1.12] tracking-tight text-white">
+            <h1 class="mt-2 font-display text-[1.65rem] sm:text-[2.1rem] font-semibold leading-[1.12] tracking-tight text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.55)]">
               {{ slide.title }}
             </h1>
 
-            <p class="mt-2.5 text-[0.9rem] sm:text-[0.94rem] leading-relaxed text-white/82">
+            <p class="mt-2.5 text-[0.9rem] sm:text-[0.94rem] leading-relaxed text-white/92 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
               {{ slide.subtitle }}
             </p>
 
             <!-- Trail / Location Specs -->
-            <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-white/15 pt-3.5 font-mono text-[11px] text-white/75">
+            <div class="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-white/20 pt-3.5 font-mono text-[11px] text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
               <span>{{ slide.elevation }}</span>
               <span class="text-white/30">·</span>
               <span>{{ slide.distance }}</span>
@@ -129,7 +127,7 @@
       }
 
       <!-- Carousel Progress Indicators & Playback Control -->
-      <div class="pointer-events-auto flex items-center justify-between gap-4 rounded-full border border-white/20 bg-[#0b1613]/65 px-4 py-2.5 backdrop-blur-md lg:justify-start">
+      <div class="pointer-events-auto flex items-center justify-between gap-4 rounded-full border border-white/25 bg-[#0b1613]/35 px-4 py-2.5 backdrop-blur-sm lg:justify-start">
         <div class="flex items-center gap-2.5" role="tablist" aria-label="Select featured photo">
           @for (slide of slides; track slide.id; let i = $index) {
             <button
@@ -143,9 +141,10 @@
               <span class="block h-1 w-10 sm:w-12 overflow-hidden rounded-full bg-white/25">
                 <span
                   class="block h-full w-full rounded-full bg-[#d99543]"
+                  [style.animation-duration.ms]="intervalMs"
                   [ngClass]="
                     i === activeIndex()
-                      ? (isPaused() || isHovered() || menuOpen ? 'progress-bar-active progress-bar-paused' : 'progress-bar-active')
+                      ? (isPaused() || menuOpen ? 'progress-bar-active progress-bar-paused' : 'progress-bar-active')
                       : i < activeIndex()
                         ? 'opacity-70'
                         : 'scale-x-0 opacity-0'

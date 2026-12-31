@@ -1,17 +1,29 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import {
   Component,
+  DestroyRef,
   EventEmitter,
   HostListener,
-  Inject,
   Input,
-  OnDestroy,
-  OnInit,
+  NgZone,
   Output,
   PLATFORM_ID,
+  afterNextRender,
   computed,
+  inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import {
+  NEVER,
+  Subject,
+  combineLatest,
+  distinctUntilChanged,
+  interval,
+  map,
+  startWith,
+  switchMap,
+} from 'rxjs';
 import { HERO_SLIDES, HeroSlide, NavSectionId } from '../../data/flathead-data';
 
 @Component({
@@ -20,13 +32,20 @@ import { HERO_SLIDES, HeroSlide, NavSectionId } from '../../data/flathead-data';
   imports: [CommonModule],
   templateUrl: './hero-carousel.html',
 })
-export class HeroCarouselComponent implements OnInit, OnDestroy {
+export class HeroCarouselComponent {
   readonly slides: HeroSlide[] = HERO_SLIDES;
   readonly activeIndex = signal(0);
   readonly isPaused = signal(false);
-  readonly isHovered = signal(false);
+  readonly intervalMs = 6000;
 
-  @Input() menuOpen = false;
+  private readonly _menuOpen = signal(false);
+  @Input() set menuOpen(value: boolean) {
+    this._menuOpen.set(value);
+  }
+  get menuOpen(): boolean {
+    return this._menuOpen();
+  }
+
   @Output() exploreSection = new EventEmitter<NavSectionId>();
 
   readonly activeSlide = computed<HeroSlide>(() => this.slides[this.activeIndex()]);
@@ -35,59 +54,60 @@ export class HeroCarouselComponent implements OnInit, OnDestroy {
     () => `${String(this.activeIndex() + 1).padStart(2, '0')} / ${String(this.totalSlides).padStart(2, '0')}`
   );
 
-  private readonly isBrowser: boolean;
-  private timer: ReturnType<typeof setInterval> | null = null;
-  private readonly intervalMs = 7000;
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly ngZone = inject(NgZone);
+  private readonly destroyRef = inject(DestroyRef);
 
-  constructor(@Inject(PLATFORM_ID) platformId: object) {
-    this.isBrowser = isPlatformBrowser(platformId);
-  }
+  private readonly manualReset$ = new Subject<void>();
+  private readonly isPaused$ = toObservable(this.isPaused);
+  private readonly menuOpen$ = toObservable(this._menuOpen);
 
-  ngOnInit(): void {
-    if (this.isBrowser) {
-      this.startTimer();
-    }
-  }
+  constructor() {
+    afterNextRender(() => {
+      if (!isPlatformBrowser(this.platformId)) return;
 
-  ngOnDestroy(): void {
-    this.clearTimer();
+      this.ngZone.runOutsideAngular(() => {
+        combineLatest([this.isPaused$, this.menuOpen$])
+          .pipe(
+            map(([paused, open]) => !paused && !open),
+            distinctUntilChanged(),
+            switchMap((canAutoPlay) =>
+              canAutoPlay
+                ? this.manualReset$.pipe(
+                    startWith(undefined),
+                    switchMap(() => interval(this.intervalMs))
+                  )
+                : NEVER
+            ),
+            takeUntilDestroyed(this.destroyRef)
+          )
+          .subscribe(() => {
+            this.ngZone.run(() => {
+              this.activeIndex.update((i) => (i + 1) % this.totalSlides);
+            });
+          });
+      });
+    });
   }
 
   next(): void {
     this.activeIndex.update((i) => (i + 1) % this.totalSlides);
-    this.restartTimer();
+    this.manualReset$.next();
   }
 
   prev(): void {
     this.activeIndex.update((i) => (i - 1 + this.totalSlides) % this.totalSlides);
-    this.restartTimer();
+    this.manualReset$.next();
   }
 
   goTo(index: number): void {
     if (index === this.activeIndex()) return;
     this.activeIndex.set(index);
-    this.restartTimer();
+    this.manualReset$.next();
   }
 
   togglePause(): void {
     this.isPaused.update((p) => !p);
-    if (this.isPaused()) {
-      this.clearTimer();
-    } else {
-      this.startTimer();
-    }
-  }
-
-  onMouseEnter(): void {
-    this.isHovered.set(true);
-    this.clearTimer();
-  }
-
-  onMouseLeave(): void {
-    this.isHovered.set(false);
-    if (!this.isPaused()) {
-      this.startTimer();
-    }
   }
 
   onExplore(): void {
@@ -107,7 +127,7 @@ export class HeroCarouselComponent implements OnInit, OnDestroy {
 
   @HostListener('window:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
-    if (this.menuOpen) return;
+    if (this._menuOpen()) return;
     const tag = (event.target as HTMLElement | null)?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
@@ -115,29 +135,6 @@ export class HeroCarouselComponent implements OnInit, OnDestroy {
       this.next();
     } else if (event.key === 'ArrowLeft') {
       this.prev();
-    }
-  }
-
-  private startTimer(): void {
-    if (!this.isBrowser || this.isPaused()) return;
-    this.clearTimer();
-    this.timer = setInterval(() => {
-      if (!this.menuOpen && !this.isHovered()) {
-        this.activeIndex.update((i) => (i + 1) % this.totalSlides);
-      }
-    }, this.intervalMs);
-  }
-
-  private restartTimer(): void {
-    if (this.isBrowser && !this.isPaused() && !this.isHovered()) {
-      this.startTimer();
-    }
-  }
-
-  private clearTimer(): void {
-    if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = null;
     }
   }
 }
